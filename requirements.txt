@@ -1,2 +1,2 @@
-cloudscraper
-requests
+cloudscraper>=1.2.71,<2.0
+requests>=2.31.0,<3.0

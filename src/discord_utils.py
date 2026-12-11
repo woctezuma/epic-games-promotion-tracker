@@ -7,7 +7,7 @@ from src.webhook_utils import to_discord_header
 BULLET_POINT_SEPARATOR = "\n- "
 
 
-def get_webhook_id(webhook_keyword="id"):
+def get_webhook_id(webhook_keyword: str = "id") -> str | None:
     webhook = load_discord_webhook()
     try:
         webhook_id = webhook[webhook_keyword]
@@ -16,11 +16,11 @@ def get_webhook_id(webhook_keyword="id"):
     return webhook_id
 
 
-def get_webhook_url(webhook_id):
+def get_webhook_url(webhook_id: str) -> str:
     return f"https://discord.com/api/webhooks/{webhook_id}"
 
 
-def post_message_to_discord(message, webhook_id):
+def post_message_to_discord(message: str, webhook_id: str | None) -> requests.Response | None:
     if webhook_id is None or len(message) == 0:
         response = None
     else:
@@ -31,7 +31,7 @@ def post_message_to_discord(message, webhook_id):
     return response
 
 
-def format_discord_message(games, header=""):
+def format_discord_message(games: list[str], header: str = "") -> str:
     if len(games) > 0:
         lines = [header] + sorted(games)
         message = BULLET_POINT_SEPARATOR.join(lines)
@@ -40,7 +40,9 @@ def format_discord_message(games, header=""):
     return message
 
 
-def post_git_diff_to_discord(fname, header, webhook_id=None):
+def post_git_diff_to_discord(
+    fname: str, header: str, webhook_id: str | None = None
+) -> requests.Response | None:
     if webhook_id is None:
         webhook_id = get_webhook_id()
 
@@ -53,7 +55,9 @@ def post_git_diff_to_discord(fname, header, webhook_id=None):
     return response
 
 
-def post_git_diff_to_discord_using_keyword(fname, webhook_keyword):
+def post_git_diff_to_discord_using_keyword(
+    fname: str, webhook_keyword: str
+) -> requests.Response | None:
     header = to_discord_header(webhook_keyword)
     webhook_id = get_webhook_id(webhook_keyword)
     return post_git_diff_to_discord(fname, header, webhook_id=webhook_id)

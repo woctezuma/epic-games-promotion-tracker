@@ -1,9 +1,11 @@
+from typing import Any
+
 from src.markdown_utils import MISSING_DATA, PRICE_FIELDS
 
 CURRENCY_SYMBOL = "€"
 
 
-def to_price(store_element):
+def to_price(store_element: dict[str, Any]) -> int | None:
     try:
         price = store_element["price"]["totalPrice"]["originalPrice"]
     except TypeError:
@@ -12,14 +14,14 @@ def to_price(store_element):
     return price
 
 
-def format_prices_for_display(data):
+def format_prices_for_display(data: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for entry in data:
         format_prices_in_dict(entry)
 
     return data
 
 
-def format_prices_in_dict(entry):
+def format_prices_in_dict(entry: dict[str, Any]) -> None:
     for k in PRICE_FIELDS:
         entry[k] = prepare_price_for_display(entry[k])
 
