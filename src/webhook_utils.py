@@ -6,7 +6,7 @@ DISCORD_FREE_HEADER = "🆓👀"
 DISCORD_TROPHY_HEADER = "🏆👀"
 
 
-def to_discord_header(webhook_keyword):
+def to_discord_header(webhook_keyword: str) -> str:
     if webhook_keyword == WEBHOOK_KEYWORD_FREE:
         discord_header = DISCORD_FREE_HEADER
     elif webhook_keyword == WEBHOOK_KEYWORD_NEW:
