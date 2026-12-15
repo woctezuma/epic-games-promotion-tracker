@@ -4,10 +4,10 @@ This repository contains Python code to track upcoming promotions on the Epic Ga
 
 ![Illustration cover][img-cover]
 
-## Disclaimer
+## Status
 
 > [!Note]
-> As of April 26, 2024, the leak is plugged: upcoming promotions (aside from giveaways) cannot be fetched from Epic Games anymore.
+> As of April 26, 2024, the leak is plugged: upcoming promotions (aside from giveaways) cannot be fetched from Epic Games anymore. The tracker still runs and publishes giveaway data.
 
 ## Requirements
 
@@ -18,6 +18,12 @@ This repository contains Python code to track upcoming promotions on the Epic Ga
 pip install -r requirements.txt
 ```
 
+For development (tests and linting):
+
+```bash
+pip install pytest ruff
+```
+
 ## Usage
 
 Run:
@@ -25,7 +31,25 @@ Run:
 python fetch_data_for_today.py
 ```
 
+Use `--force-update` (or set the `FORCE_UPDATE=1` environment variable) to bypass the cached JSON:
+
+```bash
+python fetch_data_for_today.py --force-update
+```
+
 Alternatively, schedule `update.bat` for daily runs.
+
+## Testing
+
+```bash
+python -m pytest tests/ -v
+```
+
+## Linting
+
+```bash
+ruff check .
+```
 
 ## Results
 

@@ -1,7 +1,10 @@
-def get_upcoming_promotional_offers(store_element):
+from typing import Any
+
+
+def get_upcoming_promotional_offers(store_element: dict[str, Any]) -> list[dict[str, Any]]:
     try:
         promotion_list = store_element["promotions"]["upcomingPromotionalOffers"]
-    except TypeError:
+    except (TypeError, KeyError):
         promotion_list = []
 
     if len(promotion_list) > 0:
@@ -12,8 +15,12 @@ def get_upcoming_promotional_offers(store_element):
     return promotional_offers
 
 
-def to_promo_element(slug, title, price, promotional_offer):
-    # NB: the field name is confusing: this is the ratio between the discounted price and the base price.
+def to_promo_element(
+    slug: str,
+    title: str,
+    price: int | None,
+    promotional_offer: dict[str, Any],
+) -> dict[str, Any]:
     ratio = promotional_offer["discountSetting"]["discountPercentage"]
 
     promo_element = {
@@ -23,7 +30,7 @@ def to_promo_element(slug, title, price, promotional_offer):
         "startDate": promotional_offer["startDate"],
         "endDate": promotional_offer["endDate"],
         "discountPercentage": 100 - ratio,
-        "isFree": bool(ratio == 0)
+        "isFree": bool(ratio == 0),
     }
 
     return promo_element
