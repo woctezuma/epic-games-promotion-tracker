@@ -1,4 +1,14 @@
-from src.price_utils import prepare_price_for_display, to_price_int, to_units
+from src.price_utils import prepare_price_for_display, to_price, to_price_int, to_units
+
+
+class TestToPrice:
+    def test_valid_price(self):
+        element = {"price": {"totalPrice": {"originalPrice": 1999}}}
+        assert to_price(element) == 1999
+
+    def test_none_price(self):
+        assert to_price({"price": None}) is None
+
 
 
 class TestPreparePriceForDisplay:
