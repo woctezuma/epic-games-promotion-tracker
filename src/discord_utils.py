@@ -1,3 +1,5 @@
+import time
+
 import requests
 
 from src.data_utils import load_discord_webhook
@@ -5,6 +7,10 @@ from src.git_utils import extract_new_games, git_diff
 from src.webhook_utils import to_discord_header
 
 BULLET_POINT_SEPARATOR = "\n- "
+MAX_RETRIES = 3
+RETRY_DELAY_SECONDS = 5
+REQUEST_TIMEOUT_SECONDS = 10
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
 def get_webhook_id(webhook_keyword: str = "id") -> str | None:
@@ -20,13 +26,30 @@ def get_webhook_url(webhook_id: str) -> str:
     return f"https://discord.com/api/webhooks/{webhook_id}"
 
 
-def post_message_to_discord(message: str, webhook_id: str | None) -> requests.Response | None:
+def post_message_to_discord(
+    message: str, webhook_id: str | None, max_retries: int = MAX_RETRIES
+) -> requests.Response | None:
     if webhook_id is None or len(message) == 0:
-        response = None
-    else:
-        discord_url = get_webhook_url(webhook_id)
-        json_data = {"content": message}
-        response = requests.post(url=discord_url, json=json_data)
+        return None
+
+    discord_url = get_webhook_url(webhook_id)
+    json_data = {"content": message}
+    response: requests.Response | None = None
+
+    for attempt in range(1, max_retries + 1):
+        try:
+            response = requests.post(
+                url=discord_url, json=json_data, timeout=REQUEST_TIMEOUT_SECONDS
+            )
+        except requests.RequestException as e:
+            print(f"Attempt {attempt}/{max_retries} failed: {e}")
+        else:
+            if response.ok or response.status_code not in RETRYABLE_STATUS_CODES:
+                return response
+            print(f"Attempt {attempt}/{max_retries} failed: status = {response.status_code}")
+
+        if attempt < max_retries:
+            time.sleep(RETRY_DELAY_SECONDS)
 
     return response
 
