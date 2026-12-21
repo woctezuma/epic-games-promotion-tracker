@@ -18,24 +18,32 @@ def parse_args() -> argparse.Namespace:
         default=os.environ.get("FORCE_UPDATE", "").lower() in ("1", "true", "yes"),
         help="Force re-download of promotion data even if cached JSON exists.",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes"),
+        help="Print the Markdown output to stdout without writing any files.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     force_update = args.force_update
+    dry_run = args.dry_run
 
     if force_update or not Path(PROMOTION_DATA_FNAME).exists():
         print("Updating JSON.")
         data = download_upcoming_promotions(include_dlc=False)
         data = sorted(data, key=lambda x: (x["title"], x["startDate"], -x["discountPercentage"]))
-        save_json(data, PROMOTION_DATA_FNAME, prettify=True)
+        if not dry_run:
+            save_json(data, PROMOTION_DATA_FNAME, prettify=True)
     else:
         data: list[dict[str, Any]] = load_json(PROMOTION_DATA_FNAME)
 
-    print("Updating Markown.")
+    print("Dry run: printing Markdown to stdout." if dry_run else "Updating Markdown.")
     data = unique(data)
-    write_markdown_files(data)
+    write_markdown_files(data, dry_run=dry_run)
 
 
 if __name__ == "__main__":
