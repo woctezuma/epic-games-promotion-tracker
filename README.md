@@ -37,6 +37,12 @@ Use `--force-update` (or set the `FORCE_UPDATE=1` environment variable) to bypas
 python fetch_data_for_today.py --force-update
 ```
 
+Use `--dry-run` (or set the `DRY_RUN=1` environment variable) to print the Markdown output to stdout without writing any files:
+
+```bash
+python fetch_data_for_today.py --dry-run
+```
+
 Alternatively, schedule `update.bat` for daily runs.
 
 ## Testing
